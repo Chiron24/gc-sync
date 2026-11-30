@@ -13,3 +13,8 @@
 - 2026-11-22 · EN · [The Golden Castle](https://gilcarrasquero.com/en/essays/the-golden-castle/) ← https://gilcarrasquero.substack.com/p/the-golden-castle-el-castillo-dorado
 - 2026-11-22 · ES · [El castillo dorado](https://gilcarrasquero.com/es/ensayos/el-castillo-dorado/) ← https://gilcarrasquero.substack.com/p/the-golden-castle-el-castillo-dorado
 - Netlify deploy 6b038dba544945782d227de5 (anterior: 6afa6dd6ae4019acdac6d5b0)
+
+## 2026-11-30 08:15 UTC
+- 2026-11-29 · EN · [The Examined Life and the Courage to Incarnate the Call](https://gilcarrasquero.com/en/essays/the-examined-life-and-the-courage-to-incarnate-the-call/) ← https://gilcarrasquero.substack.com/p/the-examined-life-and-the-courage
+- 2026-11-29 · ES · [La vida examinada y el coraje de encarnar el llamado](https://gilcarrasquero.com/es/ensayos/la-vida-examinada-y-el-coraje-de-encarnar-el-llamado/) ← https://gilcarrasquero.substack.com/p/the-examined-life-and-the-courage
+- Netlify deploy 6b0d3090582eb4c086eb6c33 (anterior: 6b038dba544945782d227de5)
