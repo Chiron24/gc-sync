@@ -1,0 +1,31 @@
+{
+  "title": "On Genius: episodio 1 con James Hollis; fuera los avisos de «próximamente»",
+  "file": "/index.html",
+  "edits": [
+    {
+      "find": "  .pod-card .status{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);}\n",
+      "replace": "  .pod-card .status{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);}\n  .pod-card .pod-video{margin-top:20px;}\n"
+    },
+    {
+      "find": "        <div class=\"status\"><span class=\"en\">Launching soon</span><span class=\"es\">Muy pronto</span></div>\n      </div>",
+      "replace": "        <div class=\"status\"><span class=\"en\">Episode 1 · James Hollis</span><span class=\"es\">Episodio 1 · James Hollis</span></div>\n        <div class=\"video-frame pod-video\">\n          <iframe src=\"https://www.youtube-nocookie.com/embed/H-ImeBlCS3A?rel=0&amp;modestbranding=1\"\n            title=\"On Genius — Episode 1: James Hollis\"\n            loading=\"lazy\"\n            allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\"\n            referrerpolicy=\"strict-origin-when-cross-origin\"\n            allowfullscreen></iframe>\n        </div>\n        <p class=\"video-caption\"><span class=\"en\">We talk about the shadow, the projections we bring to love, and the courage it takes to hear what is trying to live through us. <a href=\"https://youtu.be/H-ImeBlCS3A\" target=\"_blank\" rel=\"noopener\">Watch on YouTube →</a></span><span class=\"es\">Hablamos de la sombra, de las proyecciones que llevamos al amor y del coraje que exige escuchar lo que quiere vivir a través de nosotros. <a href=\"https://youtu.be/H-ImeBlCS3A\" target=\"_blank\" rel=\"noopener\">Ver en YouTube (en inglés) →</a></span></p>\n      </div>"
+    },
+    {
+      "find": "<h3>Gil &amp; James Hollis</h3><div class=\"status\"><span class=\"en\">Coming soon</span><span class=\"es\">Próximamente</span></div>",
+      "replace": "<h3>Gil &amp; James Hollis</h3><div class=\"status\"><a href=\"https://youtu.be/H-ImeBlCS3A\" target=\"_blank\" rel=\"noopener\"><span class=\"en\">On Genius · Episode 1 · Watch →</span><span class=\"es\">On Genius · Episodio 1 · Ver →</span></a></div>"
+    },
+    {
+      "find": "<h3>Gil &amp; Murray Stein</h3><div class=\"status\"><span class=\"en\">Coming soon</span><span class=\"es\">Próximamente</span></div>",
+      "replace": "<h3>Gil &amp; Murray Stein</h3>"
+    },
+    {
+      "find": "<h3>Gil &amp; Michael Meade</h3><div class=\"status\"><span class=\"en\">Coming soon</span><span class=\"es\">Próximamente</span></div>",
+      "replace": "<h3>Gil &amp; Michael Meade</h3>"
+    },
+    {
+      "find": "<h3>Gil &amp; Jim Collins</h3><div class=\"status\"><span class=\"en\">Coming soon</span><span class=\"es\">Próximamente</span></div>",
+      "replace": "<h3>Gil &amp; Jim Collins</h3>"
+    }
+  ],
+  "expect_absent": ["Launching soon", "Muy pronto", "Coming soon", "Próximamente"]
+}

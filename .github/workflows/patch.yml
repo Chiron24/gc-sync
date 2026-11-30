@@ -1,0 +1,36 @@
+name: Cambios manuales en la web
+
+on:
+  push:
+    branches: [main]
+    paths: ['patches/**']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'production = publicar en la web · draft = solo borrador en Netlify · dry-run = probar sin tocar nada'
+        type: choice
+        options: [production, draft, dry-run]
+        default: production
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gc-sync
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Aplicar y publicar
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+          MODE: ${{ inputs.mode || 'production' }}
+        run: node scripts/patch.js
