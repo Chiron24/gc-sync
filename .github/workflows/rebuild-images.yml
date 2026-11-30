@@ -1,0 +1,34 @@
+name: Recrear imágenes de ensayos
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run = solo listar · production = recrear y publicar'
+        type: choice
+        options: [dry-run, production]
+        default: dry-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gc-sync
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund sharp@0.33
+      - name: Recrear
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+          MODE: ${{ inputs.mode }}
+        run: node scripts/rebuild-images.js
