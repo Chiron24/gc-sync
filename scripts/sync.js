@@ -22,6 +22,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { parseHTML, DOMParser } = require('linkedom');
 const G = require('../lib/generator.js');
+const allFiles = require('../lib/netlify-files.js');
 
 const SUBSTACK = 'https://gilcarrasquero.substack.com';
 const SITE = 'https://gilcarrasquero.com';
@@ -202,8 +203,7 @@ async function substackBody(p) {
   const site = await netlify(`/sites/${siteId}`);
   const pub = site.published_deploy;
   if (!pub) throw new Error('site has no published deploy');
-  let current = [], page = 1;
-  for (;;) { const batch = await netlify(`/deploys/${pub.id}/files?per_page=1000&page=${page}`); current = current.concat(batch); if (batch.length < 1000) break; page++; }
+  const current = await allFiles(netlify, pub.id);
   log(`current production deploy ${pub.id}: ${current.length} files`);
 
   const manifest = Object.fromEntries(current.map(f => [f.id, f.sha]));

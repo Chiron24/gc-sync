@@ -1,0 +1,33 @@
+name: Reparar archivos de ensayos
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run = solo listar lo que falta · production = restaurarlo en la web · draft = borrador en Netlify'
+        type: choice
+        options: [dry-run, production, draft]
+        default: dry-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gc-sync
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reparar
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+          MODE: ${{ inputs.mode }}
+        run: node scripts/repair.js

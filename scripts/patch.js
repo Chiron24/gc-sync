@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const allFiles = require('../lib/netlify-files.js');
 
 const SITE = 'https://gilcarrasquero.com';
 const DOMAIN = 'gilcarrasquero.com';
@@ -93,8 +94,7 @@ function apply(html, patch) {
   const site = await netlify(`/sites/${siteId}`);
   const pub = site.published_deploy;
   if (!pub) throw new Error('site has no published deploy');
-  let current = [], page = 1;
-  for (;;) { const b = await netlify(`/deploys/${pub.id}/files?per_page=1000&page=${page}`); current = current.concat(b); if (b.length < 1000) break; page++; }
+  const current = await allFiles(netlify, pub.id);
   log(`current production deploy ${pub.id}: ${current.length} files`);
 
   const manifest = Object.fromEntries(current.map(f => [f.id, f.sha]));
