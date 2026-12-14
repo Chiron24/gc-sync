@@ -23,3 +23,8 @@
 - 2026-12-13 · EN · [The Genius of the Place](https://gilcarrasquero.com/en/essays/the-genius-of-the-place/) ← https://gilcarrasquero.substack.com/p/the-genius-of-the-place-el-genio
 - 2026-12-13 · ES · [El genio del lugar](https://gilcarrasquero.com/es/ensayos/el-genio-del-lugar/) ← https://gilcarrasquero.substack.com/p/the-genius-of-the-place-el-genio
 - Netlify deploy 6b1fb6cfbafe2bcc02716c7c (anterior: 6b1af9c0012472a24f6a1f59)
+
+## 2026-12-14 13:09 UTC
+- 2026-12-06 · EN · [Spain Against All Odds](https://gilcarrasquero.com/en/essays/spain-against-all-odds/) ← https://gilcarrasquero.substack.com/p/spain-against-all-odds-espana-contra
+- 2026-12-06 · ES · [España contra todo pronóstico](https://gilcarrasquero.com/es/ensayos/espana-contra-todo-pronostico/) ← https://gilcarrasquero.substack.com/p/spain-against-all-odds-espana-contra
+- Netlify deploy 6b1fea9bb1c5ad9199e6304c (anterior: 6b1fb6cfbafe2bcc02716c7c)
