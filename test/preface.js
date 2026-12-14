@@ -29,4 +29,11 @@ for (const [html, t] of [[pEn, { title: 'Against All Odds', sub: 'An English sub
 const bad = G.build({ posts: [post({ body_html: fig + '<p>Para español, scroll hacia abajo.</p>' + en + '<div><hr></div>' + es.replace('<p><strong>Contra todo pronóstico</strong></p>', '') })], live, doc: document, today: '2026-12-14' });
 assert.strictEqual(bad.report.skipped.length, 1, 'missing title must still be skipped');
 assert.strictEqual(Object.keys(bad.files).length, 0, 'nothing built for a skipped post');
+// The post's subtitle field may carry only the English half: the Spanish subtitle is then the italic line under its title.
+const half = G.build({ posts: [post({ subtitle: 'An English subtitle' })], live, doc: document, today: '2026-12-14' });
+assert.strictEqual(half.report.skipped.length, 0);
+const hEs = half.files['/es/ensayos/contra-todo-pronostico/'] || half.files['/es/ensayos/contra-todo-pronostico/index.html'];
+const hBody = hEs.slice(hEs.indexOf('<div class="essay-body">'), hEs.indexOf('<div class="origin">'));
+assert.ok(hEs.includes('<p class="dek">Un subtítulo en español</p>'), 'Spanish subtitle taken from the italic line');
+assert.ok(!hBody.includes('<em>Un subtítulo en español</em>'), 'and not repeated in the body');
 console.log('preface: ok');
