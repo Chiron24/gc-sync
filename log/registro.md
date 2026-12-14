@@ -18,3 +18,8 @@
 - 2026-11-29 · EN · [The Examined Life and the Courage to Incarnate the Call](https://gilcarrasquero.com/en/essays/the-examined-life-and-the-courage-to-incarnate-the-call/) ← https://gilcarrasquero.substack.com/p/the-examined-life-and-the-courage
 - 2026-11-29 · ES · [La vida examinada y el coraje de encarnar el llamado](https://gilcarrasquero.com/es/ensayos/la-vida-examinada-y-el-coraje-de-encarnar-el-llamado/) ← https://gilcarrasquero.substack.com/p/the-examined-life-and-the-courage
 - Netlify deploy 6b0d3090582eb4c086eb6c33 (anterior: 6b038dba544945782d227de5)
+
+## 2026-12-14 09:28 UTC
+- 2026-12-13 · EN · [The Genius of the Place](https://gilcarrasquero.com/en/essays/the-genius-of-the-place/) ← https://gilcarrasquero.substack.com/p/the-genius-of-the-place-el-genio
+- 2026-12-13 · ES · [El genio del lugar](https://gilcarrasquero.com/es/ensayos/el-genio-del-lugar/) ← https://gilcarrasquero.substack.com/p/the-genius-of-the-place-el-genio
+- Netlify deploy 6b1fb6cfbafe2bcc02716c7c (anterior: 6b1af9c0012472a24f6a1f59)
