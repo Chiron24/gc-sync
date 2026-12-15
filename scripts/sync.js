@@ -5,10 +5,14 @@
  *   1. Reads the newest posts on Substack (API, with RSS as fallback).
  *   2. Reads the live essay indexes on gilcarrasquero.com to see what is already there.
  *   3. For each post that is missing, builds the English and Spanish pages
- *      (lib/generator.js — the same code used for the manual catch-up of Nov 2026).
- *   4. Creates a Netlify deploy = the CURRENT production files + the new/updated ones.
+ *      (lib/generator.js — the same code used for the manual catch-up of Nov 2026),
+ *      and brings the sitemap up to date.
+ *   4. Converts each new image into its light versions (full-size WebP for the essay,
+ *      900 px WebP thumbnail for the indexes, 1200 px JPG for link previews).
+ *   5. Creates a Netlify deploy = the CURRENT production files + the new/updated ones.
  *      Nothing else on the site is touched; every deploy can be rolled back in Netlify.
- *   5. Writes a report (report.json + the Actions run summary).
+ *      It refuses to deploy if Netlify's list of current files looks incomplete.
+ *   6. Writes a report (report.json + the Actions run summary).
  *
  * Environment:
  *   NETLIFY_AUTH_TOKEN   Netlify personal access token (GitHub secret)       — required unless MODE=dry-run
@@ -52,6 +56,16 @@ async function get(url, { as = 'text', tries = 4, headers = {} } = {}) {
     await sleep(1500 * (i + 1));
   }
   throw last;
+}
+
+// One original from Substack -> the file the site serves. Same settings as scripts/rebuild-images.js.
+async function convert(buf, kind) {
+  if (kind === 'raw') return buf;
+  const sharp = require('sharp');
+  const img = sharp(buf, { failOn: 'none' }).rotate();
+  if (kind === 'thumb') return img.resize({ width: 900, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+  if (kind === 'og') return img.resize({ width: 1200, withoutEnlargement: true }).flatten({ background: '#ffffff' }).jpeg({ quality: 84, progressive: true }).toBuffer();
+  return img.webp({ quality: 85 }).toBuffer();
 }
 
 async function netlify(path, opts = {}) {
@@ -151,6 +165,7 @@ async function substackBody(p) {
     '/es/ensayos/index.html': await get(SITE + '/es/ensayos/' + bust),
     templateEn: await get(SITE + TEMPLATE.en + bust),
     templateEs: await get(SITE + TEMPLATE.es + bust),
+    sitemap: await get(SITE + '/sitemap.xml' + bust).catch(() => ''),
   };
   const onSite = new Set([...(live['/en/essays/index.html'] + live['/es/ensayos/index.html']).matchAll(/class="isrc" href="([^"]+)"/g)].map(m => m[1].replace(/[?#].*$/, '').replace(/\/$/, '')));
 
@@ -207,16 +222,28 @@ async function substackBody(p) {
   log(`current production deploy ${pub.id}: ${current.length} files`);
 
   const manifest = Object.fromEntries(current.map(f => [f.id, f.sha]));
+  // Safety: the new deploy is built on Netlify's list of current files. If that list comes back
+  // incomplete, every file it leaves out would vanish from the site. Every essay the live indexes
+  // link to must be in it; otherwise stop here, before creating anything.
+  const linked = [...new Set([...(live['/en/essays/index.html'] + live['/es/ensayos/index.html']).matchAll(/<h2><a href="(\/(?:en\/essays|es\/ensayos)\/[^"?#]+\/)"/g)].map(m => m[1] + 'index.html'))];
+  const absent = linked.filter(p => !manifest[p]);
+  if (absent.length) throw new Error(`Netlify's file list looks incomplete: ${absent.length} of ${linked.length} essay pages linked from the site are not in it (${current.length} files listed; e.g. ${absent[0]}). Nothing was deployed.`);
   const uploads = {}; // sha -> {path, buf}
+  const originals = {}; // Substack URL -> buffer
   for (const [p, html] of Object.entries(out.files)) {
     const buf = Buffer.from(html, 'utf8'); const h = sha1(buf);
     manifest[p] = h; uploads[h] = { path: p, buf };
   }
   for (const im of out.images) {
     if (manifest[im.path]) continue;           // already on the site
-    const buf = await get(im.url, { as: 'buffer' });
+    originals[im.url] = originals[im.url] || await get(im.url, { as: 'buffer' });
+    let buf;
+    try { buf = await convert(originals[im.url], im.kind); }
+    catch (e) { throw new Error(`could not convert image ${im.url} (${im.kind}): ${e.message}`); }
     const h = sha1(buf); manifest[im.path] = h; uploads[h] = { path: im.path, buf };
+    log(`   image ${im.path} (${Math.round(buf.length / 1024)} KB)`);
   }
+  if (Object.keys(manifest).length < current.length) throw new Error('the new deploy would have fewer files than the site has now — nothing was deployed');
   const titles = [...new Set(report.added.map(a => a.title))].join(' / ');
   const deploy = await netlify(`/sites/${siteId}/deploys`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },

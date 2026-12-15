@@ -8,8 +8,10 @@ Cada dos horas, en GitHub:
 
 1. Mira los últimos ensayos publicados en Substack.
 2. Compara con los índices de la web (`/en/essays/` y `/es/ensayos/`).
-3. Si hay uno nuevo, lo separa en sus dos versiones (inglés · español), genera las dos páginas con el mismo diseño del resto, descarga la imagen, y añade el ensayo arriba de los dos índices y en las tarjetas de la portada.
-4. Publica en Netlify **solo esos archivos**, conservando todo lo demás de la web tal cual. El deploy anterior queda en Netlify para volver atrás con un clic.
+3. Si hay uno nuevo, lo separa en sus dos versiones (inglés · español), genera las dos páginas con el mismo diseño del resto y añade el ensayo arriba de los dos índices y en las tarjetas de la portada.
+   - **Imágenes ligeras.** Cada imagen se descarga de Substack y se convierte: WebP a tamaño completo para el ensayo (`/images/ensayos/…webp`), miniatura WebP de 900 px para los índices y la portada (`/images/ensayos/thumb/…webp`) y JPG de 1200 px para compartir en WhatsApp, LinkedIn, etc. (`/images/og/…jpg`). El PNG original no se sube.
+   - **Sitemap.** `sitemap.xml` se actualiza con todos los ensayos de los dos índices; las páginas que no son ensayos se conservan tal cual.
+4. Publica en Netlify **solo esos archivos**, conservando todo lo demás de la web tal cual. El deploy anterior queda en Netlify para volver atrás con un clic. Antes de publicar comprueba que la lista de archivos actuales que da Netlify está completa (todos los ensayos enlazados en la web deben estar en ella); si no lo está, se detiene sin publicar nada y avisa.
 5. Avisa por correo (vía GitHub):
    - **Publicado en la web: …** cuando todo salió bien.
    - **Revisar: no pude publicar «…»** si un ensayo no tiene la estructura esperada. En ese caso no publica nada de ese ensayo, ni a medias.
