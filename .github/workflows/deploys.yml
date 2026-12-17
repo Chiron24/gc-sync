@@ -1,0 +1,20 @@
+name: Consulta de deploys (solo lectura)
+on:
+  push:
+    branches: ['consulta/**']
+    paths: ['scripts/deploys.js', '.github/workflows/deploys.yml']
+permissions:
+  contents: read
+jobs:
+  listar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Listar deploys
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/deploys.js
