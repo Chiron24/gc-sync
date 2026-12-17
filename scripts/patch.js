@@ -20,8 +20,10 @@ const path = require('path');
 const crypto = require('crypto');
 const allFiles = require('../lib/netlify-files.js');
 
-const SITE = 'https://gilcarrasquero.com';
-const DOMAIN = 'gilcarrasquero.com';
+// Which site and which patch folder: gilcarrasquero.com + patches/ by default;
+// thereligionofgenius.com uses SITE_DOMAIN=thereligionofgenius.com and PATCH_DIR=patches-rog.
+const DOMAIN = (process.env.SITE_DOMAIN || 'gilcarrasquero.com').trim();
+const SITE = 'https://' + DOMAIN;
 const API = 'https://api.netlify.com/api/v1';
 const MODE = (process.env.MODE || 'production').trim();
 const TOKEN = process.env.NETLIFY_AUTH_TOKEN;
@@ -60,7 +62,7 @@ function apply(html, patch) {
 (async () => {
   log('mode', MODE);
   if (MODE !== 'dry-run' && !TOKEN) throw new Error('NETLIFY_AUTH_TOKEN is not set');
-  const dir = path.join(__dirname, '..', 'patches');
+  const dir = path.join(__dirname, '..', (process.env.PATCH_DIR || 'patches').trim());
   const patches = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()
     .map(f => ({ name: f, ...JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) })) : [];
   const pages = {};   // file -> current html (after earlier patches)

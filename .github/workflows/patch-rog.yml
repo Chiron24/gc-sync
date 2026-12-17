@@ -1,0 +1,53 @@
+name: Cambios manuales en thereligionofgenius.com
+
+on:
+  push:
+    branches: [main, 'rog/**']
+    paths: ['patches-rog/**']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'production = publicar en la web · draft = solo borrador en Netlify · dry-run = probar sin tocar nada'
+        type: choice
+        options: [production, draft, dry-run]
+        default: draft
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gc-sync-rog
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copia de la página en vivo (solo lectura, para revisar)
+        run: |
+          mkdir -p live
+          curl -sf -H 'Cache-Control: no-cache' "https://thereligionofgenius.com/?v=$GITHUB_RUN_ID" -o live/index.html
+          grep -oE '(href|src)="/?[^":]+\.(css|js)"' live/index.html | sed -E 's/^(href|src)="\/?//; s/"$//' | sort -u | while read f; do mkdir -p "live/$(dirname "$f")"; curl -sf "https://thereligionofgenius.com/$f" -o "live/$f" || true; done
+          ls -R live
+      - name: Aplicar y publicar
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          SITE_DOMAIN: thereligionofgenius.com
+          PATCH_DIR: patches-rog
+          MODE: ${{ inputs.mode || (github.ref == 'refs/heads/main' && 'production' || 'draft') }}
+        run: node scripts/patch.js
+      - name: Guardar copias para revisar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rog-paginas
+          path: |
+            live/
+            out/
+            report-patch.json
+          if-no-files-found: ignore
