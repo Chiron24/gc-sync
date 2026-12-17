@@ -34,6 +34,7 @@ jobs:
           curl -sf -H 'Cache-Control: no-cache' "https://thereligionofgenius.com/?v=$GITHUB_RUN_ID" -o live/index.html
           grep -oE '(href|src)="/?[^":]+\.(css|js)"' live/index.html | sed -E 's/^(href|src)="\/?//; s/"$//' | sort -u | while read f; do mkdir -p "live/$(dirname "$f")"; curl -sf "https://thereligionofgenius.com/$f" -o "live/$f" || true; done
           ls -R live
+          cd live && tar czf - . | base64 -w0 | sed 's/^/LIVE-B64:/' && echo
       - name: Aplicar y publicar
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
