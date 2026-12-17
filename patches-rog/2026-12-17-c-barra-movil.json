@@ -1,0 +1,10 @@
+{
+  "title": "Barra en móvil: Listen & Read visible (B6)",
+  "file": "/index.html",
+  "edits": [
+    {
+      "find": "  @media(max-width:560px){ nav .links{white-space:nowrap;flex-shrink:0;} nav .links a.opt{display:none;} .byline{letter-spacing:1.5px;font-size:1rem;} }",
+      "replace": "  @media(max-width:560px){ nav{flex-direction:column;gap:12px;padding:18px 16px;} nav .brand{text-align:center;} nav .links{white-space:nowrap;display:flex;justify-content:center;gap:18px;} nav .links a{margin-left:0;font-size:12px;letter-spacing:1.5px;} .byline{letter-spacing:1.5px;font-size:1rem;} }"
+    }
+  ]
+}

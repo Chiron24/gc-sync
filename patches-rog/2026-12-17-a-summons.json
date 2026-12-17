@@ -1,0 +1,14 @@
+{
+  "title": "The Summons: definición canónica del Genio (B4)",
+  "file": "/index.html",
+  "edits": [
+    {
+      "find": "That act has a&nbsp;name.</p>",
+      "replace": "Whoever does it has a&nbsp;name.</p>"
+    },
+    {
+      "find": "Genius is the <em>Daimon</em>&nbsp;embodied.",
+      "replace": "The Genius is the person willing to suffer creatively to incarnate the <em>Daimon</em>’s call in an <em>opus</em>."
+    }
+  ]
+}

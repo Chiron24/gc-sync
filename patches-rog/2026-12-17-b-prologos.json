@@ -1,0 +1,10 @@
+{
+  "title": "The Book: frase de los prólogos (B7 bis)",
+  "file": "/index.html",
+  "edits": [
+    {
+      "find": "      <p class=\"lead\">A civilization is remade exactly as it was unmade",
+      "replace": "      <p>James Hollis and Murray Stein have each made a firm, formal commitment to write a foreword.</p>\n      <p class=\"lead\">A civilization is remade exactly as it was unmade"
+    }
+  ]
+}
