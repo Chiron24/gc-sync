@@ -1,0 +1,13 @@
+{
+  "title": "Índice inglés: «Tha call» → «The call» (R3)",
+  "file": "/en/essays/index.html",
+  "edits": [
+    {
+      "find": "<p class=\"isub\">Tha call that keeps on calling...</p>",
+      "replace": "<p class=\"isub\">The call that keeps on calling...</p>"
+    }
+  ],
+  "expect_absent": [
+    "Tha call"
+  ]
+}

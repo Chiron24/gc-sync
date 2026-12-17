@@ -1,0 +1,29 @@
+{
+  "title": "Portada: ficha de Stein sin Chiron (B2), frase de los prólogos (B7), concordancia en la bio (R2)",
+  "file": "/index.html",
+  "edits": [
+    {
+      "find": "Best-selling author · Former President of IAAP · Founder of ISAP Zurich · Founder of Chiron Publishing",
+      "replace": "Best-selling author · Former President of the International Association for Analytical Psychology · Founder of ISAP Zurich"
+    },
+    {
+      "find": "Autor superventas · Expresidente de la IAAP · Fundador del ISAP Zúrich · Fundador de Chiron Publishing",
+      "replace": "Autor superventas · Expresidente de la Asociación Internacional de Psicología Analítica · Fundador del ISAP Zúrich"
+    },
+    {
+      "find": "          <p><span class=\"en\">A work about recovering the inner call — the daimon — in an age that has lost its sacred center, and the courage to incarnate it as genius in the world.</span><span class=\"es\">Una obra sobre recuperar el llamado interior —el daimon— en una época que ha perdido su centro sagrado, y el coraje de encarnarlo como genio en el mundo.</span></p>\n",
+      "replace": "          <p><span class=\"en\">A work about recovering the inner call — the daimon — in an age that has lost its sacred center, and the courage to incarnate it as genius in the world.</span><span class=\"es\">Una obra sobre recuperar el llamado interior —el daimon— en una época que ha perdido su centro sagrado, y el coraje de encarnarlo como genio en el mundo.</span></p>\n          <p><span class=\"en\">James Hollis and Murray Stein have each made a firm, formal commitment to write a foreword.</span><span class=\"es\">James Hollis y Murray Stein se han comprometido formalmente y en firme a escribir sendos prólogos.</span></p>\n"
+    },
+    {
+      "find": "Divorce and the loss of the family was the deepest of those wounds.",
+      "replace": "Divorce and the loss of the family were the deepest of those wounds."
+    },
+    {
+      "find": "El divorcio y la pérdida de la familia fue la más honda de esas heridas.",
+      "replace": "El divorcio y la pérdida de la familia fueron la más honda de esas heridas."
+    }
+  ],
+  "expect_absent": [
+    "Chiron"
+  ]
+}

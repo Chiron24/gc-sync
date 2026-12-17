@@ -1,0 +1,10 @@
+{
+  "title": "Vídeo responsive 16:9 (B5): nosotros-y-sicilia",
+  "file": "/es/ensayos/nosotros-y-sicilia/index.html",
+  "edits": [
+    {
+      "find": "  .essay-body figure{margin:40px 0;}\n",
+      "replace": "  .essay-body figure{margin:40px 0;}\n  .essay-body .youtube-wrap{margin:40px 0;}\n  .essay-body .youtube-inner{position:relative;width:100%;aspect-ratio:16/9;background:var(--deep);}\n  .essay-body .youtube-inner iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;}\n  @supports not (aspect-ratio:16/9){.essay-body .youtube-inner{height:0;padding-bottom:56.25%;}}\n"
+    }
+  ]
+}
