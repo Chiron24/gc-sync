@@ -16,4 +16,13 @@ assert.ok(/aspect-ratio:16\/9/.test(w.getAttribute('style')) && /width:100%/.tes
 assert.ok(/position:absolute/.test(f.getAttribute('style')) && /width:100%/.test(f.getAttribute('style')));
 assert.strictEqual(f.getAttribute('width'), null); assert.strictEqual(f.getAttribute('height'), null);
 assert.ok(f.getAttribute('src').includes('heOltGAuTbY') && f.getAttribute('title'));
+// A video that opens the English half or closes the Spanish half must survive the trimming of empty blocks.
+const edge = '<p>Para español, scroll hacia abajo.</p>' + yt + '<p>' + 'English text of the essay. '.repeat(40) + '</p><div><hr></div><p>El vídeo en los bordes</p><p>' + 'Texto en español del ensayo. '.repeat(40) + '</p>' + yt;
+const r2 = G.build({ posts: [{ ...post, slug: 'edge', title: 'Video at the Edges | El vídeo en los bordes', canonical_url: 'https://gilcarrasquero.substack.com/p/edge', body_html: edge }], live, doc: document, today: '2026-12-21' });
+for (const p of ['/en/essays/video-at-the-edges/index.html', '/es/ensayos/el-video-en-los-bordes/index.html']) {
+  const h = r2.files[p]; assert.ok(h, 'page built: ' + p);
+  const b = h.slice(h.indexOf('<div class="essay-body">'), h.indexOf('<div class="origin">'));
+  assert.strictEqual((b.match(/<iframe/g) || []).length, 1, 'video kept at the edge: ' + p);
+  assert.ok(/aspect-ratio:16\/9/.test(b), '16:9 box at the edge: ' + p);
+}
 console.log('youtube ok');
