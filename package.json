@@ -5,7 +5,8 @@
   "description": "Keeps gilcarrasquero.com in step with Gil Carrasquero's Substack",
   "scripts": {
     "sync": "node scripts/sync.js",
-    "test": "node test/smoke.js && node test/preface.js && node test/images.js && node test/sync-mock.js && node test/sync-images-mock.js && node test/titles.js && node test/nocover.js && node test/youtube.js"
+    "deposit": "node scripts/deposit.js",
+    "test": "export INBOX=off && node test/smoke.js && node test/preface.js && node test/images.js && node test/sync-mock.js && node test/sync-images-mock.js && node test/titles.js && node test/nocover.js && node test/youtube.js && node test/deposit.js"
   },
   "dependencies": {
     "linkedom": "0.18.12",

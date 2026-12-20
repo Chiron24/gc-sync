@@ -34,13 +34,18 @@ if (r.error) {
   summary.push(`## ${where}\n`);
   for (const a of r.added) {
     const ok = a.verified === false ? ' ⚠️ no se pudo verificar en la web' : a.verified ? ' ✓' : '';
-    summary.push(`- **${a.title}** (${a.lang.toUpperCase()}, ${a.date}) → ${SITE}${a.path}${ok}${a.refreshed ? ' — actualizado' : ''}`);
+    summary.push(`- **${a.title}** (${a.lang.toUpperCase()}, ${a.date}) → ${SITE}${a.path}${ok}${a.refreshed ? ' — actualizado' : ''}${a.deposit ? ' — depósito directo' : ''}`);
   }
   if (r.deploy) summary.push(`\nDeploy de Netlify \`${r.deploy.id}\` · el anterior (\`${r.deploy.previous}\`) queda para volver atrás con un clic.`);
 }
 if (r.skipped && r.skipped.length) {
   summary.push('\n### No publicados (necesitan revisión)');
   for (const s of r.skipped) summary.push(`- **${s.post}** — ${s.why} (${s.url})`);
+}
+// where this run looked, so that «al día» can be told apart from «Substack no dejó leer y el relé iba atrasado»
+if (!r.error && r.source) {
+  const via = String(r.source).replace('deposit+', 'depósito directo + ').replace('none', 'Substack ilegible');
+  summary.push(`\n_Fuente: ${via}${r.newestSeen ? ' · último ensayo visto por la vía automática: ' + String(r.newestSeen).slice(0, 10) : ''}_`);
 }
 const md = summary.join('\n');
 console.log(md);

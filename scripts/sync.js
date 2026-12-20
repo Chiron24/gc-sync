@@ -2,7 +2,9 @@
 /*
  * gc-sync — keeps gilcarrasquero.com in step with Gil's Substack.
  *
- *   1. Reads the newest posts on Substack (API, with RSS as fallback).
+ *   1. Reads the essays deposited in inbox/ (lib/deposit.js) and the newest posts on Substack
+ *      (API, with RSS and an RSS relay as fallbacks). A deposit wins over Substack's copy of the
+ *      same post, and the run goes ahead on deposits alone when Substack cannot be read.
  *   2. Reads the live essay indexes on gilcarrasquero.com to see what is already there.
  *   3. For each post that is missing, builds the English and Spanish pages
  *      (lib/generator.js — the same code used for the manual catch-up of Nov 2026),
@@ -20,12 +22,15 @@
  *   MODE                 production (default) | draft | dry-run
  *   REFRESH              optional: Substack slugs or URLs to rebuild even if already on the site
  *   SINCE                optional: ignore posts published before this date (YYYY-MM-DD). Default 2026-05-01.
+ *   INBOX                optional: folder with the deposits (default ./inbox); "off" ignores them.
  */
 'use strict';
 const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 const { parseHTML, DOMParser } = require('linkedom');
 const G = require('../lib/generator.js');
+const D = require('../lib/deposit.js');
 const allFiles = require('../lib/netlify-files.js');
 
 const SUBSTACK = 'https://gilcarrasquero.substack.com';
@@ -38,6 +43,8 @@ const SINCE = process.env.SINCE || '2026-05-01';
 const TOKEN = process.env.NETLIFY_AUTH_TOKEN;
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 const TEMPLATE = { en: '/en/essays/sicily-and-us/', es: '/es/ensayos/nosotros-y-sicilia/' };
+// Direct deposits: essays handed over as files (see lib/deposit.js). INBOX=off ignores them.
+const INBOX = process.env.INBOX === 'off' ? null : (process.env.INBOX || path.join(__dirname, '..', 'inbox'));
 
 const log = (...a) => console.log('[gc-sync]', ...a);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -169,14 +176,30 @@ async function substackBody(p) {
   };
   const onSite = new Set([...(live['/en/essays/index.html'] + live['/es/ensayos/index.html']).matchAll(/class="isrc" href="([^"]+)"/g)].map(m => m[1].replace(/[?#].*$/, '').replace(/\/$/, '')));
 
-  const { source, list } = await substackPosts();
-  log(`substack (${source}): ${list.length} recent posts`);
+  // Deposits come first: an essay handed over as a file is read as if Substack had answered, wins
+  // over Substack's own copy of the same post, and is enough when Substack cannot be read at all.
+  const inbox = D.readInbox(INBOX);
+  if (inbox.list.length || inbox.bad.length) log(`inbox: ${inbox.list.length} deposit(s)${inbox.bad.length ? `, ${inbox.bad.length} unreadable` : ''}`);
+  let remote = { source: 'none', list: [] };
+  try { remote = await substackPosts(); }
+  catch (e) {
+    if (!inbox.list.length) throw e;
+    log('Substack could not be read (' + e.message + ') — going ahead with the deposits alone');
+  }
   const canon = p => String(p.canonical_url || `${SUBSTACK}/p/${p.slug}`).replace(/[?#].*$/, '').replace(/\/$/, '');
+  const deposited = new Set(inbox.list.map(canon));
+  const list = [...inbox.list, ...remote.list.filter(p => !deposited.has(canon(p)))];
+  const source = (inbox.list.length ? 'deposit+' : '') + remote.source;
+  const newestSeen = remote.list.map(p => p.post_date).filter(Boolean).sort().pop() || null;
+  log(`substack (${remote.source}): ${remote.list.length} recent posts${newestSeen ? ', newest ' + newestSeen.slice(0, 10) : ''}`);
   const wanted = list.filter(p =>
     p.audience === 'everyone' && (!p.type || p.type === 'newsletter') && p.post_date && p.post_date.slice(0, 10) >= SINCE &&
     new Date(p.post_date) <= new Date() &&
     (!onSite.has(canon(p)) || REFRESH.some(r => r === p.slug || canon({ canonical_url: r }) === canon(p))));
-  const report = { date: new Date().toISOString(), mode: MODE, source, attempts, added: [], skipped: [], deploy: null };
+  const report = {
+    date: new Date().toISOString(), mode: MODE, source, newestSeen, deposits: inbox.list.map(p => p.slug), attempts, added: [],
+    skipped: inbox.bad.map(b => ({ post: 'depósito ' + b.file, url: 'inbox/' + b.file, why: b.why })), deploy: null,
+  };
 
   if (!wanted.length) {
     log('nothing new — the site is up to date');
@@ -192,6 +215,7 @@ async function substackBody(p) {
   const { document } = parseHTML('<!doctype html><html><body></body></html>');
   const out = G.build({ posts: wanted.filter(p => !p.bad), live, doc: document, today, force: REFRESH });
   report.added = out.report.added;
+  for (const a of report.added) a.deposit = deposited.has(a.source);
   report.skipped.push(...out.report.skipped);
   const pages = Object.keys(out.files);
   log(`built ${report.added.length} pages, ${pages.length} files, ${out.images.length} images; skipped ${report.skipped.length}`);
