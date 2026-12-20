@@ -109,8 +109,13 @@ function rssItems(xml) {
     return { slug: (link.split('/p/')[1] || '').split(/[?#]/)[0], title: pick('title'), subtitle: stripTags(pick('description')), post_date: new Date(pick('pubDate')).toISOString(), canonical_url: link, cover_image: enc ? enc.getAttribute('url') : null, audience: 'everyone', type: 'newsletter', body_html: body ? body.textContent : null };
   });
 }
-async function rssRelay() {
-  const j = await get('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(SUBSTACK + '/feed'), { as: 'json', headers: { 'User-Agent': IDENTITIES[0]['User-Agent'] } });
+// The relay keeps a cached copy of each feed address for a while, so asking for the plain
+// address can return a copy made before the newest essay. A changing query string makes the
+// relay fetch the feed again (Substack ignores it). If that fresh fetch fails, the cached copy
+// is still used, but the run says so instead of reporting the site as up to date.
+async function rssRelay(fresh) {
+  const feed = SUBSTACK + '/feed' + (fresh ? '?gcsync=' + Date.now() : '');
+  const j = await get('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed), { as: 'json', headers: { 'User-Agent': IDENTITIES[0]['User-Agent'] } });
   if (j.status !== 'ok' || !Array.isArray(j.items)) throw new Error('rss relay: ' + (j.message || j.status));
   return j.items.map(it => {
     const sub = stripTags(it.description);
@@ -121,7 +126,14 @@ let rssCache = null;
 async function rssAny() {
   if (rssCache) return rssCache;
   try { rssCache = { source: 'rss', list: rssItems(await fromSubstack(`${SUBSTACK}/feed`, 'text')) }; }
-  catch (e) { log('RSS failed (' + e.message + '), trying the RSS relay'); rssCache = { source: 'rss-relay', list: await rssRelay() }; }
+  catch (e) {
+    log('RSS failed (' + e.message + '), trying the RSS relay');
+    try { rssCache = { source: 'rss-relay', list: await rssRelay(true) }; }
+    catch (e2) {
+      log('fresh RSS relay failed (' + e2.message + '), using its cached copy');
+      rssCache = { source: 'rss-relay-cache', stale: true, list: await rssRelay(false) };
+    }
+  }
   return rssCache;
 }
 async function substackPosts() {
@@ -169,17 +181,18 @@ async function substackBody(p) {
   };
   const onSite = new Set([...(live['/en/essays/index.html'] + live['/es/ensayos/index.html']).matchAll(/class="isrc" href="([^"]+)"/g)].map(m => m[1].replace(/[?#].*$/, '').replace(/\/$/, '')));
 
-  const { source, list } = await substackPosts();
-  log(`substack (${source}): ${list.length} recent posts`);
+  const { source, list, stale } = await substackPosts();
+  const newestSeen = list.map(p => p.post_date).filter(Boolean).sort().pop() || null;
+  log(`substack (${source}): ${list.length} recent posts, newest ${newestSeen ? newestSeen.slice(0, 10) : 'none'}${stale ? ' — cached copy, may be out of date' : ''}`);
   const canon = p => String(p.canonical_url || `${SUBSTACK}/p/${p.slug}`).replace(/[?#].*$/, '').replace(/\/$/, '');
   const wanted = list.filter(p =>
     p.audience === 'everyone' && (!p.type || p.type === 'newsletter') && p.post_date && p.post_date.slice(0, 10) >= SINCE &&
     new Date(p.post_date) <= new Date() &&
     (!onSite.has(canon(p)) || REFRESH.some(r => r === p.slug || canon({ canonical_url: r }) === canon(p))));
-  const report = { date: new Date().toISOString(), mode: MODE, source, attempts, added: [], skipped: [], deploy: null };
+  const report = { date: new Date().toISOString(), mode: MODE, source, stale: !!stale, newestSeen, attempts, added: [], skipped: [], deploy: null };
 
   if (!wanted.length) {
-    log('nothing new — the site is up to date');
+    log(stale ? 'nothing new in the cached copy of the feed — a newer essay may not be visible yet' : 'nothing new — the site is up to date');
     fs.writeFileSync('report.json', JSON.stringify(report, null, 2));
     return;
   }

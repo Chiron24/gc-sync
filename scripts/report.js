@@ -28,7 +28,9 @@ const stamp = (r.date || new Date().toISOString()).slice(0, 16).replace('T', ' '
 if (r.error) {
   summary.push(`## ⚠️ La sincronización falló\n\n\`${r.error}\`\n\n[Ver la ejecución](${RUN})`);
 } else if (!r.added || !r.added.length) {
-  summary.push(r.skipped && r.skipped.length ? '## Nada publicado' : '## La web ya estaba al día');
+  if (r.skipped && r.skipped.length) summary.push('## Nada publicado');
+  else if (r.stale) summary.push('## Nada nuevo, pero Substack no respondió y solo se pudo leer una copia antigua del feed\n\nPuede haber un ensayo reciente que aún no se ve. La próxima pasada lo volverá a intentar.');
+  else summary.push('## La web ya estaba al día');
 } else {
   const where = r.mode === 'draft' ? `Borrador (sin publicar): ${r.deploy && r.deploy.preview}` : r.mode === 'dry-run' ? 'Prueba: no se publicó nada' : 'Publicado en gilcarrasquero.com';
   summary.push(`## ${where}\n`);
@@ -42,6 +44,7 @@ if (r.skipped && r.skipped.length) {
   summary.push('\n### No publicados (necesitan revisión)');
   for (const s of r.skipped) summary.push(`- **${s.post}** — ${s.why} (${s.url})`);
 }
+if (!r.error) summary.push(`\n_Fuente: ${r.source || '¿?'}${r.newestSeen ? ' · último ensayo visto en Substack: ' + String(r.newestSeen).slice(0, 10) : ''}_`);
 const md = summary.join('\n');
 console.log(md);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n');
