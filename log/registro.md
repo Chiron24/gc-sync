@@ -28,3 +28,8 @@
 - 2026-12-06 · EN · [Spain Against All Odds](https://gilcarrasquero.com/en/essays/spain-against-all-odds/) ← https://gilcarrasquero.substack.com/p/spain-against-all-odds-espana-contra
 - 2026-12-06 · ES · [España contra todo pronóstico](https://gilcarrasquero.com/es/ensayos/espana-contra-todo-pronostico/) ← https://gilcarrasquero.substack.com/p/spain-against-all-odds-espana-contra
 - Netlify deploy 6b1fea9bb1c5ad9199e6304c (anterior: 6b1fb6cfbafe2bcc02716c7c)
+
+## 2026-12-20 08:49 UTC
+- 2026-12-20 · EN · [A God, a Soul, and a Machine](https://gilcarrasquero.com/en/essays/a-god-a-soul-and-a-machine/) ← https://gilcarrasquero.substack.com/p/a-god-a-soul-and-a-machine
+- 2026-12-20 · ES · [Un dios, un alma y una máquina](https://gilcarrasquero.com/es/ensayos/un-dios-un-alma-y-una-maquina/) ← https://gilcarrasquero.substack.com/p/a-god-a-soul-and-a-machine
+- Netlify deploy 6b27967eb4cd81dc813dd7cc (anterior: 6b254fd84870d720cfc9e6e8)
