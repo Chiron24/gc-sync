@@ -41,7 +41,9 @@ const MODE = (process.env.MODE || 'production').trim();
 const REFRESH = (process.env.REFRESH || '').split(/[\s,]+/).filter(Boolean);
 const SINCE = process.env.SINCE || '2026-05-01';
 const TOKEN = process.env.NETLIFY_AUTH_TOKEN;
-const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
+// One identity for every request: who we are and where to find us. gc-sync never poses as a
+// browser or as somebody else's feed reader.
+const UA = 'Mozilla/5.0 (compatible; gc-sync/1.3; +https://gilcarrasquero.com)';
 const TEMPLATE = { en: '/en/essays/sicily-and-us/', es: '/es/ensayos/nosotros-y-sicilia/' };
 // Direct deposits: essays handed over as files (see lib/deposit.js). INBOX=off ignores them.
 const INBOX = process.env.INBOX === 'off' ? null : (process.env.INBOX || path.join(__dirname, '..', 'inbox'));
@@ -82,26 +84,22 @@ async function netlify(path, opts = {}) {
 }
 
 // ------------------------------------------------------------------ Substack
-// Substack sits behind Cloudflare, which sometimes refuses requests from cloud servers
-// (GitHub's included). We try several polite identities on three routes — the API, the
-// RSS feed, and an RSS relay — and record which one worked in the run log.
-const IDENTITIES = [
-  { 'User-Agent': 'gc-sync/1.1 (+https://gilcarrasquero.com)' },
-  { 'User-Agent': 'Mozilla/5.0 (compatible; gc-sync/1.1; +https://gilcarrasquero.com)' },
-  { 'User-Agent': 'Feedly/1.0 (+http://www.feedly.com/fetcher.html; like FeedFetcher-Google)' },
-  { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9,es;q=0.8' },
-];
+// Substack sits behind Cloudflare, which turns away requests from cloud servers (GitHub's
+// included). That is Substack's decision. We ask each route once, under our own name, and take
+// no for an answer: what cannot be read directly comes from the RSS relay or, better, from a
+// direct deposit (lib/deposit.js). The run log records which route worked.
 const attempts = [];
 async function fromSubstack(url, as) {
   const mine = [];
-  for (const h of IDENTITIES) {
+  for (let i = 0; i < 2; i++) {
     try {
-      const r = await fetch(url, { headers: { Accept: as === 'json' ? 'application/json' : 'application/rss+xml, application/xml;q=0.9, */*;q=0.8', ...h } });
+      const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: as === 'json' ? 'application/json' : 'application/rss+xml, application/xml;q=0.9, */*;q=0.8' } });
       mine.push(r.status);
-      attempts.push(`${r.status} ${url.replace(SUBSTACK, '')} [${h['User-Agent'].slice(0, 30)}]`);
+      attempts.push(`${r.status} ${url.replace(SUBSTACK, '')}`);
       if (r.ok) return as === 'json' ? r.json() : r.text();
+      if (r.status < 500) break;        // a refusal is an answer; only a failing server is asked again
     } catch (e) { mine.push('ERR'); attempts.push(`ERR ${url} ${e.message}`); }
-    await sleep(800);
+    if (i === 0) await sleep(800);
   }
   throw new Error(`${url.replace(SUBSTACK, 'substack')} refused (${mine.join('/')})`);
 }
@@ -117,7 +115,7 @@ function rssItems(xml) {
   });
 }
 async function rssRelay() {
-  const j = await get('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(SUBSTACK + '/feed'), { as: 'json', headers: { 'User-Agent': IDENTITIES[0]['User-Agent'] } });
+  const j = await get('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(SUBSTACK + '/feed'), { as: 'json' });
   if (j.status !== 'ok' || !Array.isArray(j.items)) throw new Error('rss relay: ' + (j.message || j.status));
   return j.items.map(it => {
     const sub = stripTags(it.description);

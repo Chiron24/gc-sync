@@ -101,8 +101,10 @@ function scenario(name) {
   fs.writeFileSync(path.join(RUN, 'inbox', post.slug + '.json'), JSON.stringify(post));
   const realFetch = global.fetch;
   const json = o => new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json' } });
+  const calls = [];   // every request the run makes, and the name it gives
   global.fetch = async (url, opts = {}) => {
     url = String(url);
+    calls.push({ url, ua: (opts.headers && opts.headers['User-Agent']) || '' });
     if (url.startsWith('https://gilcarrasquero.substack.com')) return new Response('blocked', { status: 403 });
     if (url.startsWith('https://api.rss2json.com')) {
       // "wins": the relay knows the post too, but only its social description, never its subtitle
@@ -119,6 +121,10 @@ function scenario(name) {
   process.on('exit', code => {
     try {
       assert.strictEqual(code, 0, 'the run must end well');
+      // one identity, our own, on every request; and a refusal from Substack is not asked again
+      assert.ok(calls.length > 2 && calls.every(c => /^Mozilla\/5\.0 \(compatible; gc-sync\/[\d.]+; \+https:\/\/gilcarrasquero\.com\)$/.test(c.ua)), 'every request goes out under gc-sync\u2019s own name: ' + JSON.stringify(calls.find(c => !/gc-sync/.test(c.ua))));
+      const toSubstack = calls.filter(c => c.url.startsWith('https://gilcarrasquero.substack.com')).map(c => c.url.replace('https://gilcarrasquero.substack.com', ''));
+      assert.deepStrictEqual(toSubstack, ['/api/v1/archive?sort=new&limit=12', '/feed'], 'each Substack route is asked once');
       const r = JSON.parse(fs.readFileSync(path.join(RUN, 'report.json'), 'utf8'));
       const added = (r.added || []).map(a => a.path);
       const page = p => fs.readFileSync(path.join(RUN, 'out', p, 'index.html'), 'utf8');
