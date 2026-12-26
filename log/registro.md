@@ -33,3 +33,8 @@
 - 2026-12-20 · EN · [A God, a Soul, and a Machine](https://gilcarrasquero.com/en/essays/a-god-a-soul-and-a-machine/) ← https://gilcarrasquero.substack.com/p/a-god-a-soul-and-a-machine
 - 2026-12-20 · ES · [Un dios, un alma y una máquina](https://gilcarrasquero.com/es/ensayos/un-dios-un-alma-y-una-maquina/) ← https://gilcarrasquero.substack.com/p/a-god-a-soul-and-a-machine
 - Netlify deploy 6b27967eb4cd81dc813dd7cc (anterior: 6b254fd84870d720cfc9e6e8)
+
+## 2026-12-26 09:53 UTC
+- 2026-12-25 · EN · [Let Christmas Be Real](https://gilcarrasquero.com/en/essays/let-christmas-be-real/) ← https://gilcarrasquero.substack.com/p/let-christmas-be-real-que-la-navidad
+- 2026-12-25 · ES · [Que la Navidad sea real](https://gilcarrasquero.com/es/ensayos/que-la-navidad-sea-real/) ← https://gilcarrasquero.substack.com/p/let-christmas-be-real-que-la-navidad
+- Netlify deploy 6b2f8e8aad6d0df295bc230c (anterior: 6b2a562c1e28ed03b5dc22ca)
